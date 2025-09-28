@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Villager Map mit Sound</title>
+    <style>
+    .container {
+      position: relative;
+      display: inline-block;
+    }
+
+    .overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 0, 0, 0.4); /* halbtransparent rot */
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+
+    .overlay.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+    <div class="container">
+        <img id="villager" src="assets/villager.jpg" alt="villager" usemap="#villager-map" width="580" height="580">
+        <div id="overlay" class="overlay"></div>
+    </div>
+
+    <map name="villager-map">
+        <area onclick="playSound('villager_idle')" alt="face" title="face" href="#"
+              coords="0,0,578,0,578,580,364,580,362,508,434,508,436,436,362,436,360,364,508,364,508,220,72,218,70,364,218,364,216,436,146,436,146,508,216,506,214,580,2,580"
+              shape="poly">
+        <area onclick="playSound('villager_idle')" alt="face" title="face" href="#"
+              coords="216,288,360,360" shape="rect">
+        <area onclick="playSound('villager_accept')" alt="eyebrow" title="eyebrow" href="#"
+              coords="72,218,506,290" shape="rect">
+        <area onclick="playSound('villager_hurt')" alt="eye1" title="eye1" href="#"
+              coords="72,290,214,362" shape="rect">
+        <area onclick="playSound('villager_hurt')" alt="eye2" title="eye2" href="#"
+              coords="362,292,506,362" shape="rect">
+        <area onclick="playSound('villager_deny')" alt="nose" title="nose" href="#"
+              coords="216,360,362,578" shape="rect">
+        <area onclick="playSound('villager_trade')" alt="mouth" title="mouth" href="#"
+              coords="146,436,214,506" shape="rect">
+        <area onclick="playSound('villager_trade')" alt="mouth" title="mouth" href="#"
+              coords="362,434,436,508" shape="rect">
+    </map>
+
+
+    <script>
+        let hits = 0;
+        let is_dead = false;
+        // Sounds beim Laden vorbereiten
+        const sounds = {
+            villager_idle: new Audio('assets/villager_idle.mp3'),
+            villager_accept: new Audio('assets/villager_accept.mp3'),
+            villager_hurt: new Audio('assets/villager_hurt.mp3'),
+            villager_deny: new Audio('assets/villager_deny.mp3'),
+            villager_trade: new Audio('assets/villager_trade.mp3'),
+            villager_death: new Audio('assets/villager_death.mp3')
+        };
+
+        // Abspielen
+        function playSound(name) {
+            
+
+            if (name == 'villager_hurt' & !is_dead) {
+                hits += 1
+                hitVillager();
+                if (hits > 10) {
+                    const death_sound = sounds['villager_death'];
+                    death_sound.currentTime = 0;
+                    death_sound.play();
+                    is_dead = true;
+                    killVillager();
+                }
+            }
+            if (!is_dead) {
+                const audio = sounds[name];
+                audio.currentTime = 0; // immer von vorne starten
+                audio.play();
+            }
+            
+            
+        }
+    </script>
+    <script>
+      const overlay = document.getElementById("overlay");
+
+      function hitVillager() {
+        // kurz rot einfärben
+        overlay.classList.add("show");
+
+        // nach 200ms wieder normal machen
+        setTimeout(() => {
+          overlay.classList.remove("show");
+        }, 200);
+      }
+      function killVillager() {
+        const villagerImg = document.getElementById("villager");
+        villagerImg.remove()
+      }
+    </script>
+
+</body>
+</html>
